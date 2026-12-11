@@ -649,7 +649,7 @@ namespace Server.Spells
         {
             message = null;
 
-            if (IsInvalid(map, loc)) // null, internal, out of bounds
+            if (Server.Engines.ImageWorld.PictureRegionSystem.IsPreview(map) || Server.Engines.ImageWorld.PictureRegionSystem.IsPreview(caster?.Map) || IsInvalid(map, loc))
             {
                 message = InvalidTravelMessage(type);
                 return false;

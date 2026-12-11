@@ -40,6 +40,43 @@ public sealed class ImageWorldGeometry
         return geometry;
     }
 
+    // Test picture v1. The mask selects cells only. Neither player coordinates
+    // nor elevations, map IDs or travel destinations are supplied by the editor.
+    public const int PictureBytes = 256 * 256 / 8;
+
+    public static ImageWorldGeometry FromPicture(ReadOnlySpan<byte> mask)
+    {
+        if (mask.Length != PictureBytes)
+        {
+            return null;
+        }
+        var result = new ImageWorldGeometry { Start = new Point3D(79, 155, 32) };
+        for (var i = 0; i < 65536; i++)
+        {
+            if ((mask[i >> 3] & (1 << (i & 7))) == 0)
+            {
+                continue;
+            }
+
+            var x = i & 255;
+            var y = i >> 8;
+            var u = 576 + 6 * (x - y);
+            var v = -320 + 3 * (x + y);
+            var d = (u - 544) * (u - 544) + 4 * (v - 322) * (v - 322);
+            var rim = Math.Clamp(32 + (int)Math.Floor((386 - v) / 12.0), 4, 48);
+            var z = Math.Min(rim, 8 + (int)(Math.Sqrt(d) / 7));
+            if (u is < 6 or > 966 || 2 * v - z is < 16 or > 1520)
+            {
+                return null;
+            }
+            result._cells.Add(i, z);
+        }
+        return result.Count >= 64 && result.Contains(result.Start) &&
+               (result.TryStep(result.Start, 1, 0, out _) || result.TryStep(result.Start, -1, 0, out _) ||
+                result.TryStep(result.Start, 0, 1, out _) || result.TryStep(result.Start, 0, -1, out _))
+            ? result : null;
+    }
+
     public bool TryCell(int x, int y, out int z)
     {
         z = 0;

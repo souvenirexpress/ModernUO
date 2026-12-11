@@ -7,6 +7,28 @@ namespace Server.Tests.Maps;
 
 public class ImageWorldTests
 {
+    [Fact]
+    public void PictureMaskCannotSetHeightOrOpenOffscreenCells()
+    {
+        var mask = new byte[ImageWorldGeometry.PictureBytes];
+        Assert.Null(ImageWorldGeometry.FromPicture(mask.AsSpan(1)));
+        Assert.Null(ImageWorldGeometry.FromPicture(mask));
+        for (var y = 150; y <= 160; y++)
+        {
+            for (var x = 78; x <= 88; x++)
+            {
+                mask[y * 32 + x / 8] |= (byte)(1 << (x % 8));
+            }
+        }
+        var g = ImageWorldGeometry.FromPicture(mask);
+        Assert.Equal(new Point3D(79, 155, 32), g.Start);
+        Assert.True(g.TryStep(g.Start, 1, 1, out var z));
+        Assert.Equal(31, z);
+        Assert.False(g.TryStep(new Point3D(78, 155, 32), -1, 0, out _));
+        mask[0] = 1;
+        Assert.Null(ImageWorldGeometry.FromPicture(mask));
+    }
+
     private static ImageWorldGeometry Geometry(params int[][] cells) => ImageWorldGeometry.Parse(JsonSerializer.Serialize(new
     {
         version = 1, id = "sternenfallbucht-1", mapId = 32, width = 256, height = 256,

@@ -40,6 +40,7 @@ public static class ImageWorldSystem
         SceneMap = new Map(ImageWorldGeometry.MapId, ImageWorldGeometry.MapId, ImageWorldGeometry.MapId, 256, 256, 0, "Sternenfallbucht", MapRules.TrammelRules);
         Map.Maps[ImageWorldGeometry.MapId] = SceneMap;
         Map.AllMaps.Add(SceneMap);
+        PictureRegionSystem.Register();
     }
 
     private static void WriteNativeFiles(string root)
@@ -73,6 +74,7 @@ public static class ImageWorldSystem
         {
             return;
         }
+        PictureRegionSystem.Leave(player);
         var key = Marker + player.Serial.Value;
         if (account.GetTag(key) == null)
         {

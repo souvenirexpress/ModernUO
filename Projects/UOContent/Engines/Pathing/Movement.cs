@@ -45,6 +45,10 @@ public class MovementImpl : IMovementImpl
             return false;
         }
 
+        if (Server.Engines.ImageWorld.PictureRegionSystem.IsPreview(map))
+        {
+            return Server.Engines.ImageWorld.PictureRegionSystem.CheckMovement(m, map, loc, d, out newZ);
+        }
         if (map == Server.Engines.ImageWorld.ImageWorldSystem.SceneMap)
         {
             return Server.Engines.ImageWorld.ImageWorldSystem.CheckMovement(m, loc, d, out newZ);

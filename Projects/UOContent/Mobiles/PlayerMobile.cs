@@ -854,7 +854,7 @@ namespace Server.Mobiles
 
         public override bool OnDroppedItemToWorld(Item item, Point3D location)
         {
-            if (!base.OnDroppedItemToWorld(item, location))
+            if (Server.Engines.ImageWorld.PictureRegionSystem.IsPreview(Map) || !base.OnDroppedItemToWorld(item, location))
             {
                 return false;
             }
